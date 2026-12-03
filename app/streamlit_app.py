@@ -34,7 +34,7 @@ render_theme_toggle()
 
 st.markdown("""
 <h1 class="bit-title">
-    BIT <span class="bit-dash">——</span> Bitcoin Investing Tool
+    BIT&nbsp;<span class="bit-dash"> —— </span>&nbsp;Bitcoin Investing Tool
 </h1>
 
 <style>
