@@ -59,6 +59,23 @@ THEME_TOGGLE_SCRIPT = '''
     }
   }
 
+  // First visit (no theme stored by Streamlit and no theme cookie yet): start in the dark
+  // theme. Returning visitors always have the cookie, so a light theme they chose stays.
+  // Once Dark is stored the check no longer matches, so this reloads at most once.
+  function applyDefaultDarkTheme() {
+    if (readThemeCookie()) return false;
+    try {
+      if (window.localStorage.getItem(STORAGE_KEY) !== null) return false;
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({name: 'Dark'}));
+    } catch (_) {
+      return false;
+    }
+    reloading = true;
+    setThemeCookie(true);
+    window.location.reload();
+    return true;
+  }
+
   function syncButton(button) {
     const dark = isDarkTheme();
     // main.css keys the dark palette on this class; the price chart sets it too, but only once it loads.
@@ -110,6 +127,7 @@ THEME_TOGGLE_SCRIPT = '''
     syncButton(button);
   }
 
+  if (applyDefaultDarkTheme()) return;
   mountButton();
   // Streamlit can re-render the header, and the theme can also change from its settings menu.
   new MutationObserver(mountButton).observe(document.body, {childList: true, subtree: true});

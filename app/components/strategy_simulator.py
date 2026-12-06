@@ -313,14 +313,16 @@ def render_strategy_simulator(price_df, timeframe):
     # A date restored from the URL may no longer be a bullish flip after a data refresh.
     if entry_key in st.session_state and st.session_state[entry_key] not in entry_options:
         del st.session_state[entry_key]
+    # Seed the default through Session State rather than `index`: Streamlit derives the widget's
+    # identity from its arguments, so an index that changes between runs makes it a new widget
+    # that resets to the first (newest) flip on the next rerun.
+    if entry_key not in st.session_state:
+        st.session_state[entry_key] = entry_options[_default_entry_index(entry_options)]
     entry_col, amount_col, strategy_col = st.columns(3)
     with entry_col:
         entry_date = st.selectbox(
             'Bullish flip date',
             options=entry_options,
-            # With a value already in Session State, a non-zero index triggers Streamlit's
-            # "default value and Session State" warning.
-            index=0 if entry_key in st.session_state else _default_entry_index(entry_options),
             format_func=lambda date: pd.Timestamp(date).strftime('%Y-%m-%d'),
             key=entry_key,
         )

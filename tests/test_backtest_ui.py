@@ -57,6 +57,19 @@ class BacktestUITests(unittest.TestCase):
             '2020-08-02T00:00:00+00:00',
         )
 
+    def test_default_entry_survives_investment_button_rerun(self):
+        app_source = APP.replace(
+            "pd.date_range('2024-01-02', periods=4)",
+            "pd.to_datetime(['2020-08-02', '2020-08-03', '2020-08-04', '2020-08-05'])",
+        )
+        app = AppTest.from_string(app_source).run()
+        app.button(key='backtest_increase').click().run()
+        self.assertFalse(app.exception)
+        self.assertEqual(
+            app.selectbox(key='backtest_entry_v2_1W').value,
+            '2020-08-02T00:00:00+00:00',
+        )
+
     def test_cagr_shows_na_for_period_shorter_than_one_year(self):
         app = self.app(latest_entry=False)
         self.assertEqual(app.metric[1].label, 'Annualized return (CAGR)')
