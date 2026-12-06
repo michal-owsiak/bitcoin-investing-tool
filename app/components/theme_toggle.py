@@ -59,13 +59,16 @@ THEME_TOGGLE_SCRIPT = '''
     }
   }
 
-  // First visit (no theme stored by Streamlit and no theme cookie yet): start in the dark
-  // theme. Returning visitors always have the cookie, so a light theme they chose stays.
-  // Once Dark is stored the check no longer matches, so this reloads at most once.
+  // First visit (no theme cookie yet): start in the dark theme. Returning visitors always have
+  // the cookie, so a light theme they chose stays. Streamlit stores the config.toml theme as
+  // "Custom Theme" on every load, so only that or nothing counts as no choice; a Light or Dark
+  // picked in Streamlit's settings menu is kept. Once Dark is stored the check no longer
+  // matches, so this reloads at most once.
   function applyDefaultDarkTheme() {
     if (readThemeCookie()) return false;
     try {
-      if (window.localStorage.getItem(STORAGE_KEY) !== null) return false;
+      const stored = window.localStorage.getItem(STORAGE_KEY);
+      if (stored !== null && JSON.parse(stored)?.name !== 'Custom Theme') return false;
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify({name: 'Dark'}));
     } catch (_) {
       return false;
